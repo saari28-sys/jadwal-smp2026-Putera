@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Pelajaran SMP Nurul Jadid 2026/2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; } /* Lighter gray background */
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Maroon Theme Colors configuration via Tailwind config */
+        .bg-maroon-main { background-color: #800000; } /* Classic Maroon */
+        .bg-maroon-light { background-color: #fdf2f2; }
+        .text-maroon-main { color: #800000; }
+        .border-maroon-main { border-color: #800000; }
+        
+        /* Tab Transitions */
+        .tab-btn { transition: all 0.3s ease; }
+        .tab-active { background-color: white; color: #800000; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); font-weight: 600; border-radius: 0.5rem; }
+        .tab-inactive { color: #64748b; font-weight: 500; border-radius: 0.5rem; }
+        .tab-inactive:hover { background-color: #e2e8f0; color: #334155; }
+
+        /* Pill Filters */
+        .pill-active { background-color: #800000; color: white; border-color: #800000; }
+        .pill-inactive { background-color: white; color: #64748b; border-color: #e2e8f0; }
+        
+        /* Card hover effects */
+        .list-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .list-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: #fca5a5; }
+
+        .slide-up { animation: slideUp 0.3s ease-out forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <header class="bg-maroon-main text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-white p-2 rounded-full text-maroon-main">
+                    <i class="fas fa-school text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold uppercase tracking-wide leading-tight">SMP Nurul Jadid Paiton</h1>
+                    <p class="text-rose-200 text-xs mt-0.5">Jadwal Pelajaran 2026/2027 <span class="bg-rose-900 bg-opacity-60 text-white border border-rose-800 text-[10px] px-2 py-0.5 rounded-full ml-1.5 font-medium">Khusus untuk Putera</span></p>
+                </div>
+            </div>
+            
+            <!-- Global Search -->
+            <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-slate-400"></i>
+                </div>
+                <input type="text" id="global-search" oninput="handleSearch()" class="bg-white text-slate-900 text-sm rounded-xl focus:ring-rose-500 focus:border-rose-500 block w-full pl-10 p-3.5 shadow-sm" placeholder="Cari nama guru, kode guru, atau kelas...">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+        
+        <div class="bg-slate-100 p-1.5 rounded-xl flex items-center justify-between mb-6 shadow-inner">
+            <button onclick="switchMainTab('teacher')" id="tab-teacher" class="tab-active tab-btn flex-1 py-3 text-center text-sm">
+                Pencarian Guru
+            </button>
+            <button onclick="switchMainTab('class')" id="tab-class" class="tab-inactive tab-btn flex-1 py-3 text-center text-sm">
+                Jadwal Kelas
+            </button>
+            <button onclick="switchMainTab('matrix')" id="tab-matrix" class="tab-inactive tab-btn flex-1 py-3 text-center text-sm hidden md:block">
+                Matriks Penuh
+            </button>
+        </div>
+
+        <div id="day-filter-container" class="mb-6 slide-up">
+            <div class="flex items-center gap-2 mb-3">
+                <i class="far fa-calendar-alt text-maroon-main"></i>
+                <span class="text-sm font-bold text-slate-700">Filter Hari:</span>
+            </div>
+            <div class="flex flex-wrap gap-2" id="day-pills">
+                <button onclick="filterDay('Semua')" id="pill-Semua" class="pill-active border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Semua Hari</button>
+                <button onclick="filterDay('SABTU')" id="pill-SABTU" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Sabtu</button>
+                <button onclick="filterDay('AHAD')" id="pill-AHAD" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Ahad</button>
+                <button onclick="filterDay('SENIN')" id="pill-SENIN" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Senin</button>
+                <button onclick="filterDay('SELASA')" id="pill-SELASA" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Selasa</button>
+                <button onclick="filterDay('RABU')" id="pill-RABU" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Rabu</button>
+                <button onclick="filterDay('KAMIS')" id="pill-KAMIS" class="pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors">Kamis</button>
+            </div>
+        </div>
+
+        <div id="section-teacher" class="block slide-up">
+            <div class="flex justify-between items-center mb-4 px-1">
+                <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Daftar Guru</h2>
+                <span class="text-sm text-slate-500 font-medium" id="teacher-count">0 Guru</span>
+            </div>
+            <div id="teacher-list" class="space-y-3">
+                <!-- Data guru di-render di sini -->
+            </div>
+        </div>
+
+        <div id="section-class" class="hidden slide-up">
+            <div class="flex justify-between items-center mb-4 px-1">
+                <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Daftar Kelas</h2>
+                <span class="text-sm text-slate-500 font-medium" id="class-count">17 Kelas</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="class-list">
+                <!-- Data kelas di-render di sini -->
+            </div>
+        </div>
+
+        <div id="section-matrix" class="hidden slide-up">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+                    <h2 class="text-sm font-bold text-slate-700">Matriks Jadwal Keseluruhan</h2>
+                </div>
+                <div class="overflow-x-auto" style="max-height: 60vh;">
+                    <table class="w-full text-sm text-left whitespace-nowrap" id="main-schedule-table">
+                        <thead class="text-xs text-slate-600 uppercase bg-slate-100 sticky top-0 z-20">
+                            <tr id="matrix-header">
+                                <th scope="col" class="px-3 py-2 border-b border-r sticky left-0 z-30 bg-slate-200">Hari</th>
+                                <th scope="col" class="px-3 py-2 border-b border-r sticky top-0 bg-slate-100">Waktu</th>
+                                <th scope="col" class="px-2 py-2 border-b border-r sticky top-0 bg-slate-100 text-center">JP</th>
+                                <!-- Classes generated by JS -->
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-body">
+                            <!-- Data injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Edition -->
+    <footer class="max-w-4xl mx-auto w-full px-4 pb-6 pt-2 text-center mt-auto">
+        <p class="text-xs text-slate-400 font-medium tracking-wide">Edition Sa'ari, M.Pd. / 082234758788</p>
+    </footer>
+
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900 bg-opacity-60 z-[100] hidden flex flex-col justify-end sm:justify-center items-center sm:p-4 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-transform duration-300 transform translate-y-full sm:translate-y-10" id="modal-content">
+            
+            <!-- Modal Header -->
+            <div class="bg-maroon-main px-5 py-4 flex justify-between items-center text-white sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center text-lg" id="modal-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg leading-tight" id="modal-title">Nama</h3>
+                        <p class="text-rose-200 text-xs font-medium" id="modal-subtitle">Sub</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-rose-200 hover:text-white transition-colors p-2 rounded-full hover:bg-white hover:bg-opacity-10">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable Schedule) -->
+            <div class="p-0 sm:p-5 overflow-y-auto bg-slate-50 flex-grow" id="modal-schedule-container">
+                <!-- Jadwal dirender di sini -->
+            </div>
+            
+            <!-- Modal Footer (Print Button) -->
+            <div class="bg-white border-t px-5 py-3 flex justify-end sticky bottom-0">
+                <button onclick="window.print()" class="text-maroon-main hover:bg-rose-50 px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                    <i class="fas fa-print"></i> Cetak PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Guru
+        const TEACHERS = {
+            "BTR": "Butro, S.Pd.", "MRF": "Makruf, S.Pd.I", "AHM": "Abdul hamid, S.Pd.I", 
+            "MBA": "M  Bakir, M.Pd", "AJZ": "Ahmad Jazim, M.Pd.I", "SDQ": "Mohammad Shidiq, S.Pd", 
+            "ALI": "Alimuddin, S.Pd.", "AIS": "Ahmad Ismail, S.Pd.", "AFA": "Moh Ali Wafa, S.Pd", 
+            "MTT": "Mattasim, S.P", "MIA": "Moh Ilham A'rafi, M.Pd", "GIA": "Gus Iqbal Alallah", 
+            "NTH": "Nor Taufiq H, S.Si", "MHF": "Moh Hafidz, S.Pd", "SHM": "Surinta harko M., S.Si., S.Pd.", 
+            "MKL": "Mukhlis, S.Pd", "PJR": "Arofik, M.Pd", "DDI": "Didiyanto, M.Pd", 
+            "SLN": "Solihin, S.Kom", "AFS": "Achmad Faisol, S.Kom.I", "ZAI": "Zainullah, M.Pd", 
+            "MRD": "M Ridwan, S.Pd.", "MNI": "M Faisal Afif Z", "FHP": "Firmansyah Hamim P, S.Pd", 
+            "MJL": "Moh  Jamil, S.Kom.", "ARS": "Abdur Rosyid, S.Kom", "AHD": "Ahmad Humaidi, M.Pd", 
+            "SRN": "Surono S.Pd.I", "AGZ": "Ahmad Ghozali, S.Pd", "ZHR": "Zainul Hasan R, S.Ag.", 
+            "MZD": "Moh  Zayadi, S.Pd.I", "MSL": "Muslehuddin J, S.Sos", "AFR": "A Fathoni Rifai, S.H.I", 
+            "ALS": "Ali Syamsi", "IZZ": "Izzat Muzammil", "AWF": "Moh Ali Wafa, S.Pd"
+        };
+
+        // Pre-calculate Teacher Stats (Total JP)
+        let teacherStats = {};
+        for(let code in TEACHERS) {
+            teacherStats[code] = { name: TEACHERS[code], code: code, jp: 0 };
+        }
+
+        // Data Mapel
+        const SUBJECTS = {
+            "P.P": "PENDIDIKAN PANCASILA", "BIN": "BAHASA INDONESIA", "MTK": "MATEMATIKA", 
+            "IPA": "ILMU PENGETAHUAN ALAM", "IPS": "ILMU PENGETAHUAN SOSIAL", "BIG": "BAHASA INGGRIS", 
+            "INF": "INFORMATIKA", "PJK": "PJOK (OLAHRAGA)", "LIP": "MAPEL PROGRAM LIPS", 
+            "PRO": "MAPEL PROGRAM MIPA", "FQH": "FIQH", "AQD": "AQIDAH - AHLAK", 
+            "ALQ": "ALQUR'AN", "WLS": "WALI KELAS", "MDN": "MADRASAH DINIYAH", "PST": "PESANTREN"
+        };
+
+        const CLASSES = ['7A', '7B', '7C', '7D', '7E', '7F', '8A', '8B', '8C', '8D', '8E', '9A', '9B', '9C', '9D', '9E', '9F'];
+
+        const RAW_SCHEDULE = [
+            // SABTU
+            { day: "SABTU", time: "07.30 - 08.00", jp: "1", data: ["ARS-WLS","ALI-WLS","AHM-WLS","NTH-WLS","ZAI-WLS","AWF-WLS","AFA-WLS","AFS-WLS","DDI-WLS","SDQ-WLS","AJZ-WLS","MRF-WLS","MBA-WLS","MKL-WLS","AIS-WLS","FHP-WLS","MRD-WLS"] },
+            { day: "SABTU", time: "08.00 - 08.35", jp: "2", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","MSL-AQD","IZZ-ALQ","AHD-AQD","ARS-INF","GIA-IPA","AFA-PJK","MHF-IPA","AJZ-BIN","MKL-IPS","MBA-BIN","MRF-P.P","MTT-MTK","SDQ-BIN","FHP-PJK"] },
+            { day: "SABTU", time: "08.35 - 09.10", jp: "3", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","MSL-AQD","IZZ-ALQ","AHD-AQD","ARS-INF","GIA-IPA","AFA-PJK","MHF-IPA","AJZ-BIN","MKL-IPS","MBA-BIN","PJR-IPS","MTT-MTK","SDQ-BIN","FHP-PJK"] },
+            { day: "SABTU", time: "09.10 - 09.45", jp: "4", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","ARS-INF","GIA-IPA","AFA-PJK","MHF-IPA","AJZ-BIN","MRF-P.P","SHM-IPA","PJR-IPS","MTT-MTK","SDQ-BIN","FHP-PJK"] },
+            { day: "SABTU", time: "09.45 - 10.05", jp: "ist", isBreak: true },
+            { day: "SABTU", time: "10.05 - 10.40", jp: "5", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","BTR-P.P","MRD-BIG","AJZ-BIN","SDQ-BIN","AFA-PJK","MRF-P.P","MJL-INF","FHP-PJK","ARS-INF","MKL-IPS","MTT-MTK"] },
+            { day: "SABTU", time: "10.40 - 11.15", jp: "6", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","BTR-P.P","MRD-BIG","AJZ-BIN","SDQ-BIN","AFA-PJK","ZAI-LIP","MJL-INF","FHP-PJK","ARS-INF","MKL-IPS","MTT-MTK"] },
+            { day: "SABTU", time: "11.15 - 11.50", jp: "7", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","BTR-P.P","MRD-BIG","AJZ-BIN","SDQ-BIN","AFA-PJK","ZAI-LIP","MJL-INF","FHP-PJK","ARS-INF","MKL-IPS","MTT-MTK"] },
+            { day: "SABTU", time: "11.50 - 12.30", jp: "ist", isBreak: true },
+            { day: "SABTU", time: "12.30 - 13.05", jp: "8", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","ALS-ALQ","BTR-AQD","IZZ-ALQ","GIA-IPA","SDQ-BIN","ALI-MTK","MTT-MTK","MJL-INF","SHM-IPA","MKL-IPS","AIS-MTK","MHF-IPA","NTH-IPA","MRF-P.P"] },
+            { day: "SABTU", time: "13.05 - 13.40", jp: "9", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","ALS-ALQ","BTR-AQD","IZZ-ALQ","GIA-IPA","SDQ-BIN","ALI-MTK","MTT-MTK","MJL-INF","SHM-IPA","MKL-IPS","AIS-MTK","MHF-IPA","NTH-IPA","MRF-P.P"] },
+
+            // AHAD
+            { day: "AHAD", time: "07.30 - 08.00", jp: "1", data: ["ARS-WLS","ALI-WLS","AHM-WLS","NTH-WLS","ZAI-WLS","AWF-WLS","AFA-WLS","AFS-WLS","DDI-WLS","SDQ-WLS","AJZ-WLS","MRF-WLS","MBA-WLS","MKL-WLS","AIS-WLS","FHP-WLS","MRD-WLS"] },
+            { day: "AHAD", time: "08.00 - 08.35", jp: "2", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","ALS-ALQ","BTR-AQD","IZZ-ALQ","MRD-BIG","AFA-PJK","ALI-MTK","MTT-MTK","MHF-IPA","MJL-INF","FHP-PJK","ARS-INF","MRF-P.P","SDQ-BIN","MBA-BIN"] },
+            { day: "AHAD", time: "08.35 - 09.10", jp: "3", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","ALS-ALQ","BTR-AQD","IZZ-ALQ","MRD-BIG","AFA-PJK","ALI-MTK","MTT-MTK","MHF-IPA","MJL-INF","FHP-PJK","ARS-INF","MRF-P.P","SDQ-BIN","MBA-BIN"] },
+            { day: "AHAD", time: "09.10 - 09.45", jp: "4", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","MRD-BIG","AFA-PJK","ALI-MTK","MTT-MTK","MHF-IPA","MJL-INF","FHP-PJK","ARS-INF","MRF-P.P","SDQ-BIN","MBA-BIN"] },
+            { day: "AHAD", time: "09.45 - 10.05", jp: "ist", isBreak: true },
+            { day: "AHAD", time: "10.05 - 10.40", jp: "5", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","FHP-PJK","DDI-IPS","ZAI-BIG","AFA-PJK","ALI-MTK","MRD-BIG","MRF-P.P","MHF-IPA","MBA-BIN","MTT-MTK","MJL-INF"] },
+            { day: "AHAD", time: "10.40 - 11.15", jp: "6", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","FHP-PJK","DDI-IPS","ZAI-BIG","AFA-PJK","ALI-MTK","MRD-BIG","MRF-P.P","MHF-IPA","MBA-BIN","MTT-MTK","MJL-INF"] },
+            { day: "AHAD", time: "11.15 - 11.50", jp: "7", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","FHP-PJK","DDI-IPS","ZAI-BIG","AFA-PJK","SLN-IPS","MRD-BIG","MRF-P.P","MHF-IPA","MBA-BIN","MTT-MTK","MJL-INF"] },
+            { day: "AHAD", time: "11.50 - 12.30", jp: "ist", isBreak: true },
+            { day: "AHAD", time: "12.30 - 13.05", jp: "8", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","MSL-AQD","IZZ-ALQ","AHD-AQD","DDI-IPS","ALI-MTK","ARS-INF","ZAI-BIG","SLN-IPS","MNI-LIP","MBA-BIN","SDQ-BIN","MTT-MTK","MRD-BIG","NTH-IPA"] },
+            { day: "AHAD", time: "13.05 - 13.40", jp: "9", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","MSL-AQD","IZZ-ALQ","AHD-AQD","DDI-IPS","ALI-MTK","ARS-INF","ZAI-BIG","SLN-IPS","MNI-LIP","MBA-BIN","SDQ-BIN","MTT-MTK","MRD-BIG","NTH-IPA"] },
+
+            // SENIN
+            { day: "SENIN", time: "08.00 - 08.35", jp: "2", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-AQD","MNI-LIP","DDI-IPS","MHF-IPA","ZAI-BIG","AJZ-BIN","MRF-P.P","AIS-MTK","SDQ-BIN","MBA-BIN","MKL-IPS","NTH-IPA"] },
+            { day: "SENIN", time: "08.35 - 09.10", jp: "3", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-AQD","MNI-LIP","ARS-INF","AJZ-BIN","PJR-IPS","ZAI-BIG","FHP-PJK","MRD-BIG","SDQ-BIN","MHF-IPA","NTH-IPA","MBA-BIN"] },
+            { day: "SENIN", time: "09.10 - 09.45", jp: "4", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","AFA-MTK","ARS-INF","AJZ-BIN","PJR-IPS","ZAI-BIG","FHP-PJK","MRD-BIG","MRF-P.P","MHF-IPA","NTH-IPA","MBA-BIN"] },
+            { day: "SENIN", time: "09.45 - 10.20", jp: "5", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","AFA-MTK","ARS-INF","AJZ-BIN","PJR-IPS","ZAI-BIG","FHP-PJK","MRD-BIG","MRF-P.P","MHF-IPA","NTH-IPA","MBA-BIN"] },
+            { day: "SENIN", time: "10.20 - 10.40", jp: "ist", isBreak: true },
+            { day: "SENIN", time: "10.40 - 11.15", jp: "6", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "SENIN", time: "11.15 - 11.50", jp: "7", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "SENIN", time: "11.50 - 12.30", jp: "ist", isBreak: true },
+            { day: "SENIN", time: "12.30 - 13.05", jp: "8", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "SENIN", time: "13.05 - 13.40", jp: "9", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+
+            // SELASA
+            { day: "SELASA", time: "09.30 - 10.05", jp: "1", data: ["111-PST","222-PST","333-PST","444-PST","-","555-PST","AFA-MTK","ALI-MTK","MHF-IPA","SLN-P.P","BTR-P.P","MBA-BIN","MIA-PRO","AIS-MTK","PJR-IPS","MTT-MTK","NTH-IPA"] },
+            { day: "SELASA", time: "10.05 - 10.40", jp: "2", data: ["111-PST","222-PST","333-PST","444-PST","-","555-PST","AFA-MTK","ALI-MTK","MHF-IPA","SLN-P.P","BTR-P.P","MBA-BIN","MIA-PRO","MRD-BIG","PJR-IPS","MTT-MTK","NTH-IPA"] },
+            { day: "SELASA", time: "10.40 - 11.15", jp: "3", data: ["111-PST","222-PST","333-PST","444-PST","-","555-PST","ZAI-LIP","MIA-PRO","DDI-IPS","MHF-IPA","BTR-P.P","MTT-MTK","SHM-IPA","MRD-BIG","MBA-BIN","MRF-P.P","MKL-IPS"] },
+            { day: "SELASA", time: "11.15 - 11.50", jp: "4", data: ["111-PST","222-PST","333-PST","444-PST","-","555-PST","ZAI-LIP","MIA-PRO","DDI-IPS","MHF-IPA","SLN-IPS","MTT-MTK","SHM-IPA","MRD-BIG","MBA-BIN","MRF-P.P","MKL-IPS"] },
+
+            // RABU
+            { day: "RABU", time: "08.00 - 08.35", jp: "2", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "RABU", time: "08.35 - 09.10", jp: "3", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "RABU", time: "09.10 - 09.45", jp: "4", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "RABU", time: "09.45 - 10.20", jp: "5", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "RABU", time: "10.20 - 10.40", jp: "ist", isBreak: true },
+            { day: "RABU", time: "10.40 - 11.15", jp: "6", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","MBA-BIN","GIA-IPA","SLN-P.P","ARS-INF","MJL-INF","MTT-MTK","AIS-MTK","SDQ-BIN","PJR-IPS","MRD-BIG","MKL-IPS"] },
+            { day: "RABU", time: "11.15 - 11.50", jp: "7", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","MBA-BIN","GIA-IPA","SLN-P.P","ARS-INF","ALI-MTK","MTT-MTK","AIS-MTK","SDQ-BIN","PJR-IPS","FHP-PJK","MKL-IPS"] },
+            { day: "RABU", time: "11.50 - 12.30", jp: "ist", isBreak: true },
+            { day: "RABU", time: "12.30 - 13.05", jp: "8", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-ALQ","GIA-IPA","SDQ-BIN","SLN-P.P","ARS-INF","ALI-MTK","MKL-IPS","SHM-IPA","MHF-IPA","MRD-BIG","FHP-PJK","MTT-MTK"] },
+            { day: "RABU", time: "13.05 - 13.40", jp: "9", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-ALQ","GIA-IPA","SDQ-BIN","ARS-INF","PJR-IPS","ALI-MTK","MKL-IPS","SHM-IPA","MHF-IPA","MRD-BIG","FHP-PJK","MTT-MTK"] },
+
+            // KAMIS
+            { day: "KAMIS", time: "08.00 - 08.35", jp: "2", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-AQD","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "KAMIS", time: "08.35 - 09.10", jp: "3", data: ["BTR-AQD","AHM-ALQ","MJL-AQD","ALS-ALQ","IZZ-ALQ","AHD-AQD","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "KAMIS", time: "09.10 - 09.45", jp: "4", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "KAMIS", time: "09.45 - 10.20", jp: "5", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","111-MDN","222-MDN","333-MDN","444-MDN","555-MDN","666-MDN","777-MDN","888-MDN","999-MDN","000-MDN","XXX-MDN"] },
+            { day: "KAMIS", time: "10.20 - 10.40", jp: "ist", isBreak: true },
+            { day: "KAMIS", time: "10.40 - 11.15", jp: "6", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","DDI-IPS","SLN-P.P","MHF-IPA","SDQ-BIN","AJZ-BIN","MBA-BIN","AIS-MTK","PJR-IPS","MRD-BIG","MJL-INF","MRF-P.P"] },
+            { day: "KAMIS", time: "11.15 - 11.50", jp: "7", data: ["AFS-FQH","MNI-FQH","AGZ-FQH","ZHR-FQH","AFR-FQH","MZD-FQH","DDI-IPS","SLN-P.P","MHF-IPA","SDQ-BIN","AJZ-BIN","MBA-BIN","AIS-MTK","PJR-IPS","FHP-PJK","MJL-INF","MRD-BIG"] },
+            { day: "KAMIS", time: "11.50 - 12.30", jp: "ist", isBreak: true },
+            { day: "KAMIS", time: "12.30 - 13.05", jp: "8", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","MBA-BIN","SLN-P.P","DDI-IPS","SDQ-BIN","MHF-IPA","SHM-IPA","MKL-IPS","AIS-MTK","FHP-PJK","MJL-INF","MRD-BIG"] },
+            { day: "KAMIS", time: "13.05 - 13.40", jp: "9", data: ["AHM-ALQ","PJR-AQD","AHD-ALQ","MSL-AQD","BTR-AQD","IZZ-ALQ","MBA-BIN","ALI-MTK","DDI-IPS","SLN-P.P","MHF-IPA","SHM-IPA","MKL-IPS","AIS-MTK","FHP-PJK","MRF-P.P","MRD-BIG"] }
+        ];
+
+        let currentTab = 'teacher';
+        let currentDayFilter = 'Semua';
+        
+        // Menghitung JP untuk tiap guru
+        RAW_SCHEDULE.forEach(row => {
+            if(!row.isBreak) {
+                row.data.forEach(cell => {
+                    if(cell && cell !== '-') {
+                        const tCode = cell.split('-')[0];
+                        if(teacherStats[tCode]) {
+                            teacherStats[tCode].jp++;
+                        }
+                    }
+                });
+            }
+        });
+
+        const teacherArray = Object.values(teacherStats).sort((a,b) => a.name.localeCompare(b.name));
+
+        function parseCellCode(code) {
+            if(!code || code === '-') return null;
+            const parts = code.split('-');
+            const tCode = parts[0];
+            const sCode = parts[1];
+            
+            let tName = TEACHERS[tCode] || (!isNaN(tCode) ? `Pengajar Kode ${tCode}` : tCode);
+            let sName = SUBJECTS[sCode] || sCode;
+
+            return { tCode, tName, sCode, sName };
+        }
+
+        function switchMainTab(tab) {
+            currentTab = tab;
+            const tabs = ['teacher', 'class', 'matrix'];
+            
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const sec = document.getElementById(`section-${t}`);
+                if(btn) {
+                    if (t === tab) {
+                        btn.classList.replace('tab-inactive', 'tab-active');
+                        sec.classList.remove('hidden');
+                        sec.classList.add('block');
+                    } else {
+                        btn.classList.replace('tab-active', 'tab-inactive');
+                        sec.classList.remove('block');
+                        sec.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Sembunyikan filter hari jika di tab matrix
+            const dayFilterContainer = document.getElementById('day-filter-container');
+            if(tab === 'matrix') {
+                dayFilterContainer.classList.add('hidden');
+            } else {
+                dayFilterContainer.classList.remove('hidden');
+            }
+
+            handleSearch(); // re-apply search based on current tab
+        }
+
+        function filterDay(day) {
+            currentDayFilter = day;
+            
+            // Update UI pills
+            const days = ['Semua', 'SABTU', 'AHAD', 'SENIN', 'SELASA', 'RABU', 'KAMIS'];
+            days.forEach(d => {
+                const pill = document.getElementById(`pill-${d}`);
+                if(d === day) {
+                    pill.className = "pill-active border px-4 py-1.5 rounded-full text-sm font-medium transition-colors";
+                } else {
+                    pill.className = "pill-inactive border px-4 py-1.5 rounded-full text-sm font-medium transition-colors";
+                }
+            });
+            // if modal is open, we shouldn't trigger search which rebuilds main list, 
+            // but we might want to filter modal contents. Currently day filter is global.
+            handleSearch();
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('global-search').value.toLowerCase();
+            
+            if (currentTab === 'teacher') {
+                renderTeacherList(query);
+            } else if (currentTab === 'class') {
+                renderClassList(query);
+            }
+        }
+
+        function renderTeacherList(query = '') {
+            const container = document.getElementById('teacher-list');
+            let html = '';
+            let count = 0;
+
+            teacherArray.forEach((t, index) => {
+                if (t.name.toLowerCase().includes(query) || t.code.toLowerCase().includes(query)) {
+                    count++;
+                    const number = index + 1;
+                    html += `
+                        <div onclick="openTeacherSchedule('${t.code}')" class="list-card bg-white rounded-xl p-4 flex items-center justify-between cursor-pointer border border-slate-100 shadow-sm">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-maroon-light text-maroon-main font-bold flex items-center justify-center border border-rose-100">
+                                    ${number}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-[15px] leading-tight">${t.name}</h3>
+                                    <p class="text-xs text-slate-500 mt-1"><span class="font-semibold">${t.jp}</span> Jam Pelajaran</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right text-slate-300"></i>
+                        </div>
+                    `;
+                }
+            });
+
+            if (count === 0) {
+                html = `<div class="text-center py-8 text-slate-400">Guru tidak ditemukan.</div>`;
+            }
+            container.innerHTML = html;
+            document.getElementById('teacher-count').textContent = `${count} Guru`;
+        }
+
+        function renderClassList(query = '') {
+            const container = document.getElementById('class-list');
+            let html = '';
+            let count = 0;
+
+            CLASSES.forEach(c => {
+                if (c.toLowerCase().includes(query)) {
+                    count++;
+                    html += `
+                        <div onclick="openClassSchedule('${c}')" class="list-card bg-white rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer border border-slate-100 shadow-sm gap-2 min-h-[100px]">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-xl">
+                                ${c}
+                            </div>
+                            <span class="text-sm font-semibold text-slate-700">Kelas ${c}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (count === 0) {
+                html = `<div class="text-center py-8 text-slate-400 col-span-full">Kelas tidak ditemukan.</div>`;
+            }
+            container.innerHTML = html;
+            document.getElementById('class-count').textContent = `${count} Kelas`;
+        }
+
+        function openTeacherSchedule(teacherCode) {
+            const teacher = teacherStats[teacherCode];
+            document.getElementById('modal-title').textContent = teacher.name;
+            document.getElementById('modal-subtitle').textContent = `Total: ${teacher.jp} Jam Pelajaran`;
+            document.getElementById('modal-icon').innerHTML = '<i class="fas fa-chalkboard-teacher text-white"></i>';
+            
+            const container = document.getElementById('modal-schedule-container');
+            let html = buildScheduleHTML(teacherCode, 'teacher');
+            container.innerHTML = html;
+
+            showModal();
+        }
+
+        function openClassSchedule(className) {
+            document.getElementById('modal-title').textContent = `Jadwal Kelas ${className}`;
+            document.getElementById('modal-subtitle').textContent = `Tahun Pelajaran 2026/2027`;
+            document.getElementById('modal-icon').innerHTML = '<i class="fas fa-users text-white"></i>';
+            
+            const container = document.getElementById('modal-schedule-container');
+            let html = buildScheduleHTML(className, 'class');
+            container.innerHTML = html;
+
+            showModal();
+        }
+
+        function buildScheduleHTML(identifier, type) {
+            let html = '';
+            let currentDay = '';
+            let foundData = false;
+
+            // Membangun html list berdasarkan RAW_SCHEDULE
+            RAW_SCHEDULE.forEach(row => {
+                // Terapkan filter hari
+                if (currentDayFilter !== 'Semua' && row.day !== currentDayFilter) return;
+
+                if (row.isBreak) {
+                     // Hanya tampilkan istirahat jika jadwal kelas, dan dalam hari yang sedang difilter
+                    if (type === 'class' && (currentDayFilter === 'Semua' || row.day === currentDayFilter)) {
+                        if(row.day !== currentDay) {
+                            if(currentDay !== '') html += `</div></div>`;
+                            html += createDayHeader(row.day);
+                            currentDay = row.day;
+                        }
+                        html += `
+                        <div class="flex items-center px-4 py-2 sm:py-3 bg-slate-100/50 border-b last:border-b-0">
+                            <div class="w-16 sm:w-20 flex-shrink-0 text-[11px] sm:text-xs font-semibold text-slate-500">${row.time}</div>
+                            <div class="flex-grow text-center text-[11px] sm:text-xs font-bold text-slate-400 tracking-[0.2em] italic">ISTIRAHAT</div>
+                        </div>`;
+                    }
+                    return;
+                }
+
+                if (type === 'teacher') {
+                    // Cari semua kelas yang diajar guru ini pada jam ini
+                    let taughtClasses = [];
+                    let subjectName = "";
+                    row.data.forEach((cell, i) => {
+                        if (cell && cell.startsWith(identifier + '-')) {
+                            taughtClasses.push(CLASSES[i]);
+                            subjectName = parseCellCode(cell).sName;
+                        }
+                    });
+
+                    if (taughtClasses.length > 0) {
+                        foundData = true;
+                        if(row.day !== currentDay) {
+                            if(currentDay !== '') html += `</div></div>`;
+                            html += createDayHeader(row.day);
+                            currentDay = row.day;
+                        }
+                        html += `
+                        <div class="flex flex-col sm:flex-row sm:items-center px-4 py-3 bg-white border-b last:border-b-0 hover:bg-rose-50/30 transition-colors gap-1 sm:gap-4">
+                            <div class="flex items-center gap-3 sm:w-1/4">
+                                <div class="w-7 h-7 rounded bg-slate-100 border text-slate-600 flex items-center justify-center text-xs font-bold">${row.jp}</div>
+                                <div class="text-[11px] sm:text-xs font-medium text-slate-500">${row.time}</div>
+                            </div>
+                            <div class="pl-10 sm:pl-0 sm:w-3/4">
+                                <p class="font-bold text-slate-800 text-sm">${subjectName}</p>
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    ${taughtClasses.map(c => `<span class="bg-maroon-light text-maroon-main border border-rose-100 text-[10px] font-bold px-2 py-0.5 rounded">Kelas ${c}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>`;
+                    }
+                } else if (type === 'class') {
+                    const classIndex = CLASSES.indexOf(identifier);
+                    const cellData = row.data[classIndex];
+                    
+                    if(row.day !== currentDay) {
+                        if(currentDay !== '') html += `</div></div>`;
+                        html += createDayHeader(row.day);
+                        currentDay = row.day;
+                    }
+
+                    if (cellData && cellData !== '-') {
+                        foundData = true;
+                        const parsed = parseCellCode(cellData);
+                        html += `
+                        <div class="flex flex-col sm:flex-row sm:items-center px-4 py-3 bg-white border-b last:border-b-0 hover:bg-rose-50/30 transition-colors gap-1 sm:gap-4">
+                             <div class="flex items-center gap-3 sm:w-1/4">
+                                <div class="w-7 h-7 rounded bg-slate-100 border text-slate-600 flex items-center justify-center text-xs font-bold">${row.jp}</div>
+                                <div class="text-[11px] sm:text-xs font-medium text-slate-500">${row.time}</div>
+                            </div>
+                            <div class="pl-10 sm:pl-0 flex-grow">
+                                <p class="font-bold text-slate-800 text-sm">${parsed.sName}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5"><i class="fas fa-user-tie text-maroon-main/70 mr-1"></i> ${parsed.tName}</p>
+                            </div>
+                        </div>`;
+                    } else {
+                        html += `
+                        <div class="flex items-center px-4 py-3 bg-white border-b last:border-b-0 opacity-50">
+                            <div class="flex items-center gap-3 w-1/4">
+                                <div class="w-7 h-7 rounded bg-slate-50 border text-slate-400 flex items-center justify-center text-xs font-bold">${row.jp}</div>
+                            </div>
+                            <div class="flex-grow text-[11px] text-slate-400 italic">Kosong</div>
+                        </div>`;
+                    }
+                }
+            });
+
+            if (html === '') {
+                html = `<div class="text-center py-10 text-slate-500"><i class="far fa-folder-open text-3xl mb-3 text-slate-300"></i><p>Tidak ada jadwal di hari yang dipilih.</p></div>`;
+            } else {
+                html += `</div></div>`; // close last day block
+            }
+
+            return html;
+        }
+
+        function createDayHeader(day) {
+            return `
+            <div class="mb-4 sm:mb-6 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                <div class="bg-slate-200 px-4 py-2 font-bold text-slate-700 text-sm flex items-center gap-2">
+                    <i class="far fa-calendar-check text-maroon-main"></i> Hari ${day}
+                </div>
+                <div class="flex flex-col">
+            `;
+        }
+
+        function showModal() {
+            const modal = document.getElementById('detail-modal');
+            const content = document.getElementById('modal-content');
+            
+            // disable body scroll
+            document.body.style.overflow = 'hidden';
+            
+            modal.classList.remove('hidden');
+            // Trigger reflow
+            void modal.offsetWidth;
+            
+            modal.classList.remove('opacity-0');
+            content.classList.remove('translate-y-full');
+            if(window.innerWidth >= 640) content.classList.remove('sm:translate-y-10');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            const content = document.getElementById('modal-content');
+            
+            // enable body scroll
+            document.body.style.overflow = 'auto';
+
+            modal.classList.add('opacity-0');
+            content.classList.add('translate-y-full');
+            if(window.innerWidth >= 640) content.classList.add('sm:translate-y-10');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function renderMatrixTable() {
+            const headerRow = document.getElementById('matrix-header');
+            const tbody = document.getElementById('matrix-body');
+            
+            CLASSES.forEach(c => {
+                const th = document.createElement('th');
+                th.className = "px-2 py-2 border-b border-l text-center bg-slate-50 sticky top-0 min-w-[80px]";
+                th.textContent = c;
+                headerRow.appendChild(th);
+            });
+
+            let renderedDays = new Set();
+            let rowSpanMap = {}; 
+            RAW_SCHEDULE.forEach(row => { rowSpanMap[row.day] = (rowSpanMap[row.day] || 0) + 1; });
+
+            RAW_SCHEDULE.forEach((row) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 border-b bg-white";
+
+                if (!renderedDays.has(row.day)) {
+                    const tdDay = document.createElement('td');
+                    tdDay.rowSpan = rowSpanMap[row.day];
+                    tdDay.className = "px-3 py-2 border-r font-bold text-slate-700 bg-slate-50 sticky left-0 z-10 align-top pt-3";
+                    tdDay.textContent = row.day;
+                    tr.appendChild(tdDay);
+                    renderedDays.add(row.day);
+                }
+
+                const tdTime = document.createElement('td');
+                tdTime.className = "px-3 py-1 border-r text-xs text-slate-500 whitespace-nowrap";
+                tdTime.textContent = row.time;
+                tr.appendChild(tdTime);
+
+                const tdJp = document.createElement('td');
+                tdJp.className = "px-2 py-1 border-r text-center text-xs font-medium";
+                tdJp.textContent = row.jp.toUpperCase();
+                tr.appendChild(tdJp);
+
+                if (row.isBreak) {
+                    const tdBreak = document.createElement('td');
+                    tdBreak.colSpan = CLASSES.length;
+                    tdBreak.className = "px-3 py-1 bg-slate-100 text-center text-xs font-bold text-slate-400 tracking-widest italic border-l";
+                    tdBreak.textContent = "ISTIRAHAT";
+                    tr.appendChild(tdBreak);
+                } else {
+                    CLASSES.forEach((className, i) => {
+                        const cellData = row.data[i] || '-';
+                        const tdData = document.createElement('td');
+                        tdData.className = "px-1 py-1 border-l text-center";
+                        
+                        if(cellData !== '-') {
+                            const parsed = parseCellCode(cellData);
+                            let bg = "bg-white border-slate-200 text-slate-700";
+                            if(parsed.sCode === 'WLS') bg = "bg-blue-50 border-blue-200 text-blue-700";
+                            else if(parsed.sCode === 'MDN' || parsed.sCode === 'PST') bg = "bg-amber-50 border-amber-200 text-amber-700";
+                            else if(['AQD', 'ALQ', 'FQH'].includes(parsed.sCode)) bg = "bg-emerald-50 border-emerald-200 text-emerald-700";
+
+                            tdData.innerHTML = `<div class="text-[10px] ${bg} border font-semibold py-1 rounded truncate w-20 mx-auto cursor-help" title="${parsed.sName} oleh ${parsed.tName}">${cellData}</div>`;
+                        } else {
+                            tdData.innerHTML = `<span class="text-slate-300 text-xs">-</span>`;
+                        }
+                        tr.appendChild(tdData);
+                    });
+                }
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.onload = () => {
+            renderTeacherList();
+            renderClassList();
+            renderMatrixTable();
+            
+            // Event listener tutup modal klik diluar
+            document.getElementById('detail-modal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        };
+    </script>
+</body>
+</html>
